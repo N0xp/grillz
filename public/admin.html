@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Grillz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+
+<body>
+  <!-- Admin Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-grillz fixed-top" id="mainNavbar">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-fire"></i> Grillz Admin</a>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <a href="index.html" class="btn btn-sm btn-outline-light">Exit Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrapper" style="padding-top:100px;">
+    <div class="container">
+      <h1 class="page-title"><i class="bi bi-shield-lock"></i> Admin Dashboard</h1>
+
+      <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="menu-tab" data-bs-toggle="tab" data-bs-target="#menu-pane" type="button" role="tab">
+            <i class="bi bi-grid"></i> Menu Items
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders-pane" type="button" role="tab">
+            <i class="bi bi-receipt"></i> All Orders
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="adminTabsContent">
+
+        <!-- Menu Items Tab -->
+        <div class="tab-pane fade show active" id="menu-pane" role="tabpanel" tabindex="0">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 fw-bold">Manage Menu</h5>
+            <button class="btn btn-grillz btn-sm" data-bs-toggle="modal" data-bs-target="#menuItemModal" id="addItemBtn">
+              <i class="bi bi-plus-circle"></i> Add Item
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminMenuBody">
+                <tr><td colspan="7" class="text-center py-4">Loading menu...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div class="tab-pane fade" id="orders-pane" role="tabpanel" tabindex="0">
+          <h5 class="mb-3 fw-bold">All Orders</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersBody">
+                <tr><td colspan="6" class="text-center py-4">Loading orders...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Menu Item Modal -->
+  <div class="modal fade" id="menuItemModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="menuModalTitle"><i class="bi bi-plus-circle"></i> New Menu Item</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="menuItemForm" novalidate>
+            <input type="hidden" id="itemId">
+            <div class="mb-3">
+              <label for="itemName" class="form-label fw-bold">Name</label>
+              <input type="text" class="form-control" id="itemName" placeholder="e.g. Classic Smash Burger" required>
+              <div class="form-error"></div>
+            </div>
+            <div class="mb-3">
+              <label for="itemDesc" class="form-label fw-bold">Description</label>
+              <textarea class="form-control" id="itemDesc" rows="3" placeholder="Describe this item..." required></textarea>
+              <div class="form-error"></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <label for="itemPrice" class="form-label fw-bold">Price (AED)</label>
+                <input type="number" class="form-control" id="itemPrice" step="0.01" min="0.01" placeholder="0.00" required>
+                <div class="form-error"></div>
+              </div>
+              <div class="col-6">
+                <label for="itemCategory" class="form-label fw-bold">Category</label>
+                <select class="form-select" id="itemCategory" required>
+                  <option value="">Select...</option>
+                </select>
+                <div class="form-error"></div>
+              </div>
+            </div>
+            <div class="mb-3 mt-3">
+              <label for="itemImage" class="form-label fw-bold">Image URL <span class="text-muted">(optional)</span></label>
+              <input type="url" class="form-control" id="itemImage" placeholder="https://...">
+              <small class="text-muted">Paste a direct image link. Leave blank for a default placeholder.</small>
+            </div>
+            <div class="mb-3" id="availabilityGroup" style="display:none;">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="itemAvailable" checked>
+                <label class="form-check-label fw-bold" for="itemAvailable">Available on menu</label>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-grillz" id="saveItemBtn">
+            <i class="bi bi-check-circle"></i> Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update Order Status Modal -->
+  <div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Update Order Status</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="statusOrderId">
+          <label class="form-label fw-bold">New Status</label>
+          <select class="form-select" id="newOrderStatus">
+            <option value="pending">Pending</option>
+            <option value="preparing">Preparing</option>
+            <option value="ready">Ready</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-grillz btn-sm" id="confirmStatusBtn">Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Confirm Delete</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="deleteModalBody">Are you sure you want to delete this item?</div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/validation.js"></script>
+  <script>
+    $(document).ready(function () {
+      requireLogin(function (user) {
+        if (!user.is_admin) {
+          showToast('Access Denied. Admins only.', 'danger');
+          setTimeout(() => window.location.href = 'index.html', 1500);
+          return;
+        }
+        loadCategories();
+        loadAdminData();
+      });
+
+      $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
+        loadAdminData();
+      });
+
+      // ─── Add Item Button ───
+      $('#addItemBtn').on('click', function () {
+        $('#menuModalTitle').html('<i class="bi bi-plus-circle"></i> New Menu Item');
+        $('#menuItemForm')[0].reset();
+        $('#itemId').val('');
+        $('#availabilityGroup').hide();
+        $('.form-control').removeClass('is-invalid is-valid');
+      });
+
+      // ─── Save Item ───
+      $('#saveItemBtn').on('click', function () {
+        if (!validateMenuItemForm()) return;
+
+        const id = $('#itemId').val();
+        const data = {
+          name: $('#itemName').val().trim(),
+          description: $('#itemDesc').val().trim(),
+          price: parseFloat($('#itemPrice').val()),
+          category_id: $('#itemCategory').val(),
+          image_url: $('#itemImage').val().trim() || null
+        };
+
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `/api/menu/${id}` : '/api/menu';
+
+        $.ajax({
+          url, method, contentType: 'application/json', data: JSON.stringify(data),
+          success: function () {
+            // If editing, also handle availability toggle
+            if (id) {
+              const isAvailable = $('#itemAvailable').prop('checked');
+              $.ajax({
+                url: `/api/menu/${id}/availability`,
+                method: 'PATCH',
+                contentType: 'application/json',
+                data: JSON.stringify({ is_available: isAvailable }),
+                complete: function () {
+                  bootstrap.Modal.getInstance($('#menuItemModal')[0]).hide();
+                  showToast('Menu item saved!', 'success');
+                  loadAdminData();
+                }
+              });
+            } else {
+              bootstrap.Modal.getInstance($('#menuItemModal')[0]).hide();
+              showToast('Menu item added!', 'success');
+              loadAdminData();
+            }
+          },
+          error: function (xhr) {
+            showToast(xhr.responseJSON?.error || 'Failed to save item.', 'danger');
+          }
+        });
+      });
+
+      // ─── Edit Item ───
+      $(document).on('click', '.edit-item-btn', function () {
+        const id = $(this).data('id');
+        $.get(`/api/menu/${id}`, function (item) {
+          $('#menuModalTitle').html('<i class="bi bi-pencil"></i> Edit Menu Item');
+          $('#itemId').val(item.id);
+          $('#itemName').val(item.name);
+          $('#itemDesc').val(item.description);
+          $('#itemPrice').val(item.price);
+          $('#itemCategory').val(item.category_id);
+          $('#itemImage').val(item.image_url || '');
+          $('#itemAvailable').prop('checked', item.is_available);
+          $('#availabilityGroup').show();
+          new bootstrap.Modal($('#menuItemModal')[0]).show();
+        });
+      });
+
+      // ─── Delete Setup ───
+      let deleteType = null, deleteId = null;
+
+      $(document).on('click', '.admin-delete-btn', function () {
+        deleteType = $(this).data('type');
+        deleteId = $(this).data('id');
+        $('#deleteModalBody').text(`Are you sure you want to delete ${deleteType} #${deleteId}? This cannot be undone.`);
+        new bootstrap.Modal($('#deleteModal')[0]).show();
+      });
+
+      $('#confirmDeleteBtn').on('click', function () {
+        if (!deleteId || !deleteType) return;
+        const btn = $(this);
+        btn.prop('disabled', true).text('Deleting...');
+
+        const endpoint = deleteType === 'item' ? `/api/menu/${deleteId}` : `/api/orders/${deleteId}`;
+        $.ajax({
+          url: endpoint,
+          method: 'DELETE',
+          success: function () {
+            showToast('Deleted successfully.', 'success');
+            bootstrap.Modal.getInstance($('#deleteModal')[0]).hide();
+            loadAdminData();
+          },
+          error: function (xhr) {
+            showToast(`Failed: ${xhr.responseJSON?.error || 'Unknown error'}`, 'danger');
+          },
+          complete: function () { btn.prop('disabled', false).text('Delete'); }
+        });
+      });
+
+      // ─── Order Status Update ───
+      $(document).on('click', '.update-status-btn', function () {
+        const orderId = $(this).data('id');
+        const currentStatus = $(this).data('status');
+        $('#statusOrderId').val(orderId);
+        $('#newOrderStatus').val(currentStatus);
+        new bootstrap.Modal($('#statusModal')[0]).show();
+      });
+
+      $('#confirmStatusBtn').on('click', function () {
+        const orderId = $('#statusOrderId').val();
+        const status = $('#newOrderStatus').val();
+        $.ajax({
+          url: `/api/orders/${orderId}/status`,
+          method: 'PATCH',
+          contentType: 'application/json',
+          data: JSON.stringify({ status }),
+          success: function () {
+            showToast('Order status updated!', 'success');
+            bootstrap.Modal.getInstance($('#statusModal')[0]).hide();
+            loadAdminData();
+          },
+          error: function (xhr) {
+            showToast(xhr.responseJSON?.error || 'Failed to update status.', 'danger');
+          }
+        });
+      });
+    });
+
+    function loadCategories() {
+      $.get('/api/categories', function (cats) {
+        cats.forEach(c => $('#itemCategory').append(`<option value="${c.id}">${escapeHtml(c.name)}</option>`));
+      });
+    }
+
+    function loadAdminData() {
+      const activeTab = $('.nav-link.active').attr('id');
+
+      if (activeTab === 'menu-tab') {
+        $.get('/api/menu', { all: true }, function (items) {
+          const tbody = $('#adminMenuBody');
+          tbody.empty();
+          if (items.length === 0) {
+            tbody.html('<tr><td colspan="7" class="text-center py-4">No menu items found.</td></tr>');
+            return;
+          }
+          items.forEach(item => {
+            const availBadge = item.is_available
+              ? '<span class="badge bg-success">Available</span>'
+              : '<span class="badge bg-secondary">Unavailable</span>';
+            tbody.append(`
+              <tr>
+                <td>${item.id}</td>
+                <td><img src="${escapeHtml(item.image_url) || 'https://placehold.co/60x60?text=?'}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;"></td>
+                <td><strong>${escapeHtml(item.name)}</strong></td>
+                <td>${escapeHtml(item.category_name)}</td>
+                <td>AED ${parseFloat(item.price).toFixed(2)}</td>
+                <td>${availBadge}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-primary me-1 edit-item-btn" data-id="${item.id}">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger admin-delete-btn" data-type="item" data-id="${item.id}">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `);
+          });
+        });
+
+      } else if (activeTab === 'orders-tab') {
+        $.get('/api/orders', function (orders) {
+          const tbody = $('#adminOrdersBody');
+          tbody.empty();
+          if (orders.length === 0) {
+            tbody.html('<tr><td colspan="6" class="text-center py-4">No orders found.</td></tr>');
+            return;
+          }
+          orders.forEach(o => {
+            const date = new Date(o.created_at).toLocaleString();
+            tbody.append(`
+              <tr>
+                <td>#${o.id}</td>
+                <td>${escapeHtml(date)}</td>
+                <td>${escapeHtml(o.customer_name || 'Guest')}</td>
+                <td>AED ${parseFloat(o.total_price).toFixed(2)}</td>
+                <td>${orderStatusBadge(o.status)}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-primary me-1 update-status-btn" data-id="${o.id}" data-status="${escapeHtml(o.status)}">
+                    <i class="bi bi-pencil-square"></i> Status
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger admin-delete-btn" data-type="order" data-id="${o.id}">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `);
+          });
+        });
+      }
+    }
+  </script>
+</body>
+
+</html>
